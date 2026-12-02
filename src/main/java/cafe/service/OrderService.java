@@ -2,11 +2,13 @@ package cafe.service;
 
 import cafe.common.CafeException;
 import cafe.domain.discount.DiscountPolicy;
+import cafe.domain.discount.GradeDiscount;
 import cafe.domain.member.Customer;
 import cafe.domain.member.GuestMember;
 import cafe.domain.menu.MenuItem;
 import cafe.domain.menu.Option;
 import cafe.domain.order.Order;
+import cafe.domain.order.OrderLine;
 import cafe.domain.order.Receipt;
 import cafe.domain.payment.Payment;
 import cafe.repository.CouponRepository;
@@ -46,15 +48,15 @@ public class OrderService {
         // 입력으로 확인할 수 있는 것(회원, 메뉴, 쿠폰)을 먼저 확인하고, 문제가 없을 때 주문번호를 만든다.
         Customer customer = findCustomer(request.memberId());
 
-        List<MenuItem> items = new ArrayList<>();
+        List<OrderLine> lines = new ArrayList<>();
         for (OrderItemRequest itemRequest : request.items()) {
-            MenuItem item = buildItem(itemRequest);
-            for (int i = 0; i < itemRequest.quantity(); i++) {
-                items.add(item);
-            }
+            lines.add(new OrderLine(buildItem(itemRequest), itemRequest.quantity()));
         }
 
-        List<DiscountPolicy> policies = new ArrayList<>(automaticPolicies);
+        // 할인 적용 순서: 등급 → 자동 할인 → 쿠폰. Order는 어떤 할인인지 모르고 이 목록을 그대로 적용한다.
+        List<DiscountPolicy> policies = new ArrayList<>();
+        policies.add(new GradeDiscount(customer.getGrade()));
+        policies.addAll(automaticPolicies);
         String couponCode = request.couponCode();
         if (couponCode != null && !couponCode.isBlank()) {
             policies.add(couponRepository.findByCode(couponCode.trim())
@@ -62,7 +64,7 @@ public class OrderService {
         }
 
         Order order = new Order(orderRepository.nextId(), customer, clock);
-        items.forEach(order::addItem);
+        lines.forEach(line -> order.addItem(line.item(), line.quantity()));
 
         Payment payment = request.paymentType().create(customer);
         Receipt receipt = order.checkout(payment, policies);

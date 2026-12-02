@@ -25,7 +25,7 @@ public class Order {
     private final String id;
     private final Customer customer;
     private final LocalDateTime createdAt;
-    private final List<MenuItem> items = new ArrayList<>();
+    private final List<OrderLine> lines = new ArrayList<>();   // 메뉴와 수량을 한 줄로 관리한다.
     private final List<DiscountLine> discountLines = new ArrayList<>();
     private final List<DiscountPolicy> appliedPolicies = new ArrayList<>();   // 취소할 때 되돌리기 위해 기억
     private OrderStatus status = OrderStatus.CREATED;
@@ -40,45 +40,48 @@ public class Order {
         this.createdAt = LocalDateTime.now(clock);
     }
 
+    /** 메뉴 한 개를 담는다. */
     public void addItem(MenuItem item) {
+        addItem(item, 1);
+    }
+
+    /** 같은 메뉴를 수량만큼 담는다. 수량은 주문이 직접 관리하고, 영수증이 그대로 읽는다. */
+    public void addItem(MenuItem item, int quantity) {
         if (status != OrderStatus.CREATED) {
             throw new CafeException("결제가 끝난 주문에는 메뉴를 추가할 수 없어요.");
         }
-        items.add(Objects.requireNonNull(item, "메뉴가 필요해요."));
+        lines.add(new OrderLine(Objects.requireNonNull(item, "메뉴가 필요해요."), quantity));
     }
 
-    /** 할인 전 금액 (모든 항목의 price() 합). */
+    /** 할인 전 금액 (모든 줄의 금액 합). */
     public int subtotal() {
-        return items.stream().mapToInt(MenuItem::price).sum();
+        return lines.stream().mapToInt(OrderLine::lineTotal).sum();
     }
 
     /**
-     * 할인을 순서대로 적용하고 결제한 뒤 포인트를 적립한다.
+     * 넘겨받은 할인 정책을 순서대로 적용하고 결제한 뒤 포인트를 적립한다.
+     * 어떤 할인을 쓸지는 모르고 DiscountPolicy 타입으로만 다룬다. (등급 할인도 호출하는 쪽에서 목록에 넣는다.)
      * 결제가 실패하면 주문 상태와 쿠폰은 그대로 남는다.
      */
-    public Receipt checkout(Payment payment, List<DiscountPolicy> extraPolicies) {
+    public Receipt checkout(Payment payment, List<DiscountPolicy> discountPolicies) {
         if (status != OrderStatus.CREATED) {
             throw new CafeException("이미 처리된 주문이에요.");
         }
-        if (items.isEmpty()) {
+        if (lines.isEmpty()) {
             throw new CafeException("주문할 메뉴가 없어요.");
         }
 
         String gradeName = customer.getGrade().name();
 
-        DiscountCalculator.Result result =
-                DiscountCalculator.calculate(
-                        subtotal(), customer, extraPolicies);
+        DiscountCalculator.Result result = DiscountCalculator.calculate(subtotal(), discountPolicies);
 
         int running = result.finalAmount();
-        List<DiscountLine> lines = result.lines();
-        List<DiscountPolicy> policies = result.policies();
 
         payment.pay(running);          // 실패하면 여기서 예외, 아래는 실행되지 않는다.
-        policies.forEach(DiscountPolicy::onApplied);
+        result.policies().forEach(DiscountPolicy::onApplied);
 
-        this.discountLines.addAll(lines);
-        this.appliedPolicies.addAll(policies);
+        this.discountLines.addAll(result.lines());
+        this.appliedPolicies.addAll(result.policies());
         this.payment = payment;
         this.paidAmount = running;
         // 적립 기준 금액은 결제 수단이 정한다. (카드: 전액, 포인트: 0원) → Order는 결제 수단 종류를 몰라도 됨
@@ -123,32 +126,8 @@ public class Order {
         return createdAt;
     }
 
-    public List<MenuItem> getItems() {
-        return Collections.unmodifiableList(items);
-    }
-
-    /**
-     * 같은 메뉴가 연달아 담긴 것을 한 줄로 묶어서 돌려준다. (수량 표시용)
-     * 주문할 때 수량 3이면 같은 MenuItem 객체가 3번 담기므로, 같은 객체끼리 묶으면 된다.
-     */
+    /** 주문서의 줄(메뉴 + 수량). 영수증과 주문 내역이 이 목록을 그대로 읽는다. */
     public List<OrderLine> getLines() {
-        List<OrderLine> lines = new ArrayList<>();
-        MenuItem current = null;
-        int count = 0;
-        for (MenuItem item : items) {
-            if (item == current) {
-                count++;
-            } else {
-                if (current != null) {
-                    lines.add(new OrderLine(current, count));
-                }
-                current = item;
-                count = 1;
-            }
-        }
-        if (current != null) {
-            lines.add(new OrderLine(current, count));
-        }
         return Collections.unmodifiableList(lines);
     }
 

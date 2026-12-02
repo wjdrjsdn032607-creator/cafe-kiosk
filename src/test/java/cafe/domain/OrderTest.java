@@ -3,6 +3,8 @@ package cafe.domain;
 import cafe.common.CafeException;
 import cafe.domain.discount.AmountCoupon;
 import cafe.domain.discount.Coupon;
+import cafe.domain.discount.DiscountPolicy;
+import cafe.domain.discount.GradeDiscount;
 import cafe.domain.member.Customer;
 import cafe.domain.member.GuestMember;
 import cafe.domain.member.Member;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +43,14 @@ class OrderTest {
         gold = new Member("M003", "이골드", 8_000, 350_000);
     }
 
+    /** 등급 할인을 맨 앞에 두고 나머지 정책을 이어 붙인다. (실제로는 OrderService가 이 순서로 조립한다.) */
+    private List<DiscountPolicy> withGrade(Customer customer, DiscountPolicy... others) {
+        List<DiscountPolicy> policies = new ArrayList<>();
+        policies.add(new GradeDiscount(customer.getGrade()));
+        policies.addAll(List.of(others));
+        return policies;
+    }
+
     private MenuItem largeAmericanoWithShotAndSyrup() {
         MenuItem coffee = new Coffee("C01", "아메리카노", 3000, Size.L, Temperature.ICE);   // 4,000
         return new Syrup(new ExtraShot(coffee));                                            // 4,800
@@ -51,7 +62,7 @@ class OrderTest {
         order.addItem(largeAmericanoWithShotAndSyrup());
         Coupon coupon = new AmountCoupon("WELCOME500", 500, LocalDate.now(clock).plusDays(30), clock);
 
-        Receipt receipt = order.checkout(new CardPayment("TEST", 1_000_000), List.of(coupon));
+        Receipt receipt = order.checkout(new CardPayment("TEST", 1_000_000), withGrade(gold, coupon));
 
         // 소계 4,800 - 골드 5%(240) - 쿠폰 500 = 4,060 / 적립 5% = 203
         assertEquals(4_800, order.subtotal());
@@ -66,7 +77,7 @@ class OrderTest {
     void 영수증에_소계_할인_결제금액이_표시된다() {
         Order order = new Order("O-1", gold, clock);
         order.addItem(largeAmericanoWithShotAndSyrup());
-        String text = order.checkout(new CardPayment("TEST", 1_000_000), List.of()).format();
+        String text = order.checkout(new CardPayment("TEST", 1_000_000), withGrade(gold)).format();
 
         assertTrue(text.contains("샷 추가"));
         assertTrue(text.contains("GOLD 등급 할인"));
@@ -135,7 +146,7 @@ class OrderTest {
     void 포인트로_결제하면_포인트가_차감되고_취소하면_환원된다() {
         Order order = new Order("O-1", gold, clock);
         order.addItem(new Dessert("D1", "쿠키", 2_500));
-        order.checkout(new PointPayment(gold), List.of());   // 2,500 - 125 = 2,375 사용, 포인트 결제라 적립 0
+        order.checkout(new PointPayment(gold), withGrade(gold));   // 2,500 - 125 = 2,375 사용, 포인트 결제라 적립 0
 
         assertEquals(8_000 - 2_375, gold.getPoints());
         assertEquals(350_000, gold.getTotalSpent());           // 포인트 결제는 누적 금액에도 안 들어감
@@ -192,5 +203,22 @@ class OrderTest {
         order.addItem(new Dessert("D1", "케이크", 6_000));
         assertThrows(CafeException.class,
                 () -> order.checkout(new CardPayment("TEST", 1_000), List.of()));
+    }
+
+    @Test
+    void 같은_메뉴를_수량만큼_담으면_한_줄로_관리되고_금액은_수량을_곱한다() {
+        Order order = new Order("O-1", gold, clock);
+        order.addItem(new Dessert("D1", "쿠키", 2_500), 3);
+        order.addItem(new Dessert("D2", "케이크", 5_000));
+
+        assertEquals(2, order.getLines().size());
+        assertEquals(3, order.getLines().get(0).quantity());
+        assertEquals(12_500, order.subtotal());   // 2,500 x 3 + 5,000
+    }
+
+    @Test
+    void 수량이_1_미만이면_예외이다() {
+        Order order = new Order("O-1", gold, clock);
+        assertThrows(IllegalArgumentException.class, () -> order.addItem(new Dessert("D1", "쿠키", 2_500), 0));
     }
 }
