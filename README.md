@@ -93,7 +93,7 @@ cafe-kiosk/
     │   │   ├─ member/         Customer, Member, GuestMember, MembershipGrade, RateBasedGrade, Bronze, Silver, Gold, GuestGrade
     │   │   ├─ discount/       DiscountPolicy, GradeDiscount, Coupon, AmountCoupon, PercentCoupon
     │   │   ├─ payment/        Payment, CardPayment, PointPayment, PaymentType
-    │   │   └─ order/          Order, OrderLine, OrderStatus, DiscountLine, Receipt
+    │   │   └─ order/          Order, OrderLine, OrderStatus, DiscountCalculator, DiscountLine, Receipt
     │   ├─ repository/         저장소 인터페이스 4개와 메모리 구현
     │   ├─ service/            OrderService, MemberService, MenuService, 요청 객체
     │   └─ ui/console/         ConsoleApp, ConsoleInput, MenuScreen, OrderScreen, MemberScreen
@@ -151,7 +151,7 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | 클래스 | 보호하는 상태 | 변경 방법 | 이유 |
 |---|---|---|---|
 | `Member` | `points`, `totalSpent`, `grade` | `earn()`, `usePoints()`, `restorePoints()`, `reverseEarn()` | 포인트 부족·음수를 객체가 스스로 막고, 승급이 `earn()` 안에서만 일어나게 한다. |
-| `Order` | `status`, `discountLines`, `items` | `checkout()`, `cancel()`, `addItem()` | 결제 전 취소, 이중 취소, 결제 후 메뉴 추가 같은 잘못된 상태 전이를 막는다. |
+| `Order` | `status`, `discountLines`, `lines` | `checkout()`, `cancel()`, `addItem()` | 결제 전 취소, 이중 취소, 결제 후 메뉴 추가 같은 잘못된 상태 전이를 막는다. |
 | `Coupon` | `used` | `onApplied()`, `onCancelled()` | 결제가 성공했을 때만 사용 처리되고, 실패하면 쿠폰이 소모되지 않는다. 주문을 취소하면 다시 쓸 수 있게 돌아온다. |
 | `MenuItem` 계층 | 가격·이름 | 생성자 검증 | 음수 가격, 빈 이름으로는 객체를 만들 수 없다. |
 
@@ -170,8 +170,8 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 
 | 위치 | 코드 | 설명 |
 |---|---|---|
-| `Order.subtotal()` | `items.stream().mapToInt(MenuItem::price)` | 커피, 디저트, 옵션이 붙은 메뉴 모두 같은 호출로 계산 |
-| `Order.checkout()` | `for (DiscountPolicy policy : policies) policy.discount(running)` | 등급 할인과 쿠폰을 구분하지 않고 순서대로 적용 |
+| `OrderLine.lineTotal()` | `item.price() * quantity` | 커피, 디저트, 옵션이 붙은 메뉴 모두 같은 호출로 계산 |
+| `DiscountCalculator.calculate()` | `for (DiscountPolicy policy : policies) policy.discount(running)` | 등급 할인과 쿠폰을 구분하지 않고 순서대로 적용 |
 | `Order.checkout()` | `payment.pay(running)` | 카드인지 포인트인지 모르고 결제 |
 | `Member.earn()` | `grade.earnPoints(paidAmount)` | 등급마다 다른 적립 규칙 (`Gold`는 보너스) |
 | `OrderService.buildItem()` | `option.applyTo(item)` | 옵션 종류를 `if/else`로 나누지 않고 Decorator가 처리 |
@@ -229,11 +229,13 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | `MenuItemTest` | 10 | 사이즈·옵션 가격, 스무디 온도 제한, 디저트 옵션 금지, 옵션 겹치기 |
 | `MemberTest` | 10 | 적립, 자동 승급, 골드 보너스, 포인트 부족, 적립 취소, 취소 시 등급 재계산, 비회원 |
 | `DiscountPolicyTest` | 5 | 등급 할인, 쿠폰(정액/정률/만료/재사용) |
-| `OrderTest` | 13 | 할인 순서와 금액, 취소·환원, 취소 시 쿠폰 복구, 결제 실패 시 상태 유지, 포인트 결제 적립 제외, 영수증 등급 고정 |
+| `DiscountCalculatorTest` | 5 | 할인 적용 순서, 남은 금액까지만 할인, 할인 0원 정책 처리 |
+| `OrderTest` | 15 | 할인 순서와 금액, 취소·환원, 취소 시 쿠폰 복구, 결제 실패 시 상태 유지, 포인트 결제 적립 제외, 영수증 등급 고정, 수량 관리 |
 | `OrderServiceTest` | 15 | 주문 전체 흐름, 없는 회원·메뉴·쿠폰, 취소 후 같은 쿠폰 재사용, 내역 조회, 결제 실패 시 주문번호 유지, 수량 표시, 결제 전 회원·쿠폰 확인 |
-| **합계** | **53** | 53개 모두 통과 |
+| **합계** | **60** | 60개 모두 통과 |
 
 > 팀 환경 실행 결과: 2026-11-25, Windows 11 · JDK 21 · IntelliJ에서 `src/test` 전체 실행, **53개 모두 통과** (심은지)
+> 2026-12-02, macOS · JDK 21 · `./gradlew clean test` 실행, **60개 모두 통과** (정건우 PC, Claude Code로 실행)
 
 ### 콘솔 기능 점검 (수동)
 
@@ -287,7 +289,8 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | 13주차 | 영수증 등급이 지금 등급을 보여줘서 승급 뒤 예전 영수증이 바뀜 | 결제할 때 등급을 `Order`에 저장(`gradeAtOrder`) | 영수증은 그 시점 기록이어야 함. **은닉성**: 주문 당시 정보는 `Order`가 결제 순간에 직접 기록하고, 밖에서는 바꿀 수 없음 |
 | 13주차 | 주문을 취소해도 쓴 쿠폰이 "사용됨"으로 남음 | `DiscountPolicy`에 `onCancelled()`(기본은 아무 일 안 함)를 추가하고 `Coupon`만 오버라이딩해서 사용 여부를 되돌림. `Order`는 적용한 할인 목록을 기억했다가 취소 때 호출 | `onApplied()`와 짝을 맞춤. `Order`는 쿠폰인지 묻지 않고 모든 할인에 같은 메소드를 호출 (**다형성**). 새 할인이 생겨도 `Order`는 그대로 (**개방-폐쇄**) |
 | 13주차 | 주문 화면이 공통 사이즈 추가금을 표시해 스무디 L 안내 금액과 실제 금액이 달랐음 | 선택한 사이즈의 메뉴 가격에서 기본가를 빼 추가금을 표시하도록 변경 | 메뉴별 가격 계산을 주문 화면에서도 재사용해 안내 금액과 결제 금액이 일치함 |
-| 13주차 | `Order`가 할인 계산과 주문 상태 관리를 함께 담당 | 할인 계산을 `DiscountCalculator`로 분리 | **단일 책임** 원칙에 따라 할인 적용 순서가 바뀌면 계산 로직을 `DiscountCalculator` 한 곳에서 수정할 수 있음 |
+| 13주차 | `Order`가 할인 계산과 주문 상태 관리를 함께 담당 | 할인 계산을 `DiscountCalculator`로 분리 | **단일 책임** 원칙에 따라 할인 계산 방식이 바뀌면 `DiscountCalculator` 한 곳에서 수정할 수 있음 |
+| 14주차 | `DiscountCalculator`가 `Customer`를 받아 등급 할인을 직접 만들고, `Order`는 같은 메뉴를 수량만큼 반복 저장한 뒤 다시 묶음 | 할인 목록(등급 → 자동 할인 → 쿠폰)은 `OrderService`가 조립하고 `DiscountCalculator`는 `DiscountPolicy` 목록만 적용. `Order`는 `OrderLine`(메뉴, 수량)으로 저장 | 계산기는 할인 종류를 몰라도 되고(**의존성 역전**), 가짜 정책만으로 테스트할 수 있음. 수량을 그대로 저장해서 객체 비교로 다시 묶는 코드가 없어짐 |
 
 > 11~12주차 행은 설계 초안(11/5)과 팀 기준 코드(11/19)를 비교해서 바뀐 점을 적었다.
 
