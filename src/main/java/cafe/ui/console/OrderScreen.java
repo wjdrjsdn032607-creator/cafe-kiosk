@@ -150,7 +150,7 @@ public class OrderScreen {
             Size[] sizes = Size.values();
             StringBuilder prompt = new StringBuilder("사이즈: ");
             for (int i = 0; i < sizes.length; i++) {
-                int extraPrice = item.configure(sizes[i], null).price() - item.getBasePrice();
+                int extraPrice =  item.extraPriceFor(sizes[i]);
                 prompt.append(i + 1).append('.').append(sizes[i].getLabel())
                         .append("(+").append(extraPrice).append(")  ");
             }

@@ -70,4 +70,7 @@ public abstract class MenuItem {
     public Set<Temperature> allowedTemperatures() {
         return Set.of();
     }
+    public int extraPriceFor(Size size) {
+        return configure(size, null).price() - getBasePrice();
+    }
 }
