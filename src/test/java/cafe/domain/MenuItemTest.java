@@ -107,4 +107,12 @@ class MenuItemTest {
     void 음수_가격은_생성할_수_없다() {
         assertThrows(IllegalArgumentException.class, () -> new Dessert("D1", "쿠키", -1));
     }
+    @Test
+    void extraPriceFor_returnsSizeSurcharge() {
+        MenuItem smoothie = new Smoothie("S1", "딸기 스무디", 4500);
+        MenuItem coffee = new Coffee("C1", "아메리카노", 3000);
+
+        assertEquals(1500, smoothie.extraPriceFor(Size.L));
+        assertEquals(1000, coffee.extraPriceFor(Size.L));
+    }
 }
