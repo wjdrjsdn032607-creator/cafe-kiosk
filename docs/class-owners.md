@@ -7,7 +7,7 @@
 
 | 담당 | 이름 | 영역 | 클래스 수 | 패키지 |
 |---|---|---|---|---|
-| A | 조민규 | 메뉴·옵션 | 14 | `domain.menu` |
+| A | 조민규 | 메뉴·옵션 | 15 | `domain.menu` |
 | B | 신준서 | 회원·등급·포인트 | 9 | `domain.member` |
 | C | 심은지 | 할인·결제 | 9 | `domain.discount`, `domain.payment` |
 | D | 정건우 | 주문·서비스·저장소·UI | 27 | `domain.order`, `service`, `repository`, `ui.console`, `common`, 루트 |
@@ -16,7 +16,7 @@
 
 ---
 
-## A. 조민규: 메뉴·옵션 (`domain.menu`, 14개)
+## A. 조민규: 메뉴·옵션 (`domain.menu`, 15개)
 
 메뉴 계층은 상속과 추상 클래스, 옵션은 Decorator 패턴을 보여주는 파트다. 주문 쪽은 이 클래스들을 전부 `MenuItem` 타입으로만 다룬다.
 
@@ -32,7 +32,8 @@
 | `ExtraShot` | 샷 추가 (+500원) | 상속성 | 생성자에서 이름·요금만 지정 |
 | `Syrup` | 시럽 (+300원) | 상속성 | 생성자에서 이름·요금만 지정 |
 | `WhippedCream` | 휘핑크림 (+500원) | 상속성 | 생성자에서 이름·요금만 지정 |
-| `Option` | 사용자가 입력한 옵션 이름과 Decorator 클래스를 연결하는 enum | 추상성 | `fromLabel()`, `applyTo()` |
+| `OatMilk` | 오트밀크 (+600원). 개방-폐쇄 원칙 확인용으로 13주차에 추가 | 상속성 | 생성자에서 이름·요금만 지정 |
+| `Option` | 사용자가 입력한 옵션 이름과 Decorator 클래스를 연결하는 enum | 추상성 | `fromLabel()`, `applyTo()`, `labels()` (화면 안내 문구) |
 | `Size` | 사이즈(S/M/L)와 추가 요금 | 은닉성 | `from()`, `getSurcharge()` |
 | `Temperature` | 아이스·핫 | - | 값 목록 |
 | `PriceLine` | 영수증 한 줄(이름, 금액)을 담는 record | - | 값 객체 |

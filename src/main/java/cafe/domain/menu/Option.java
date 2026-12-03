@@ -9,7 +9,8 @@ import java.util.function.UnaryOperator;
 public enum Option {
     EXTRA_SHOT("샷추가", ExtraShot::new),
     SYRUP("시럽", Syrup::new),
-    WHIPPED_CREAM("휘핑", WhippedCream::new);
+    WHIPPED_CREAM("휘핑", WhippedCream::new),
+    OAT_MILK("오트밀크", OatMilk::new);
 
     private final String label;
     private final UnaryOperator<MenuItem> decorator;
@@ -25,6 +26,18 @@ public enum Option {
 
     public MenuItem applyTo(MenuItem item) {
         return decorator.apply(item);
+    }
+
+    /** 화면 안내용 옵션 이름 목록. 예) "샷추가, 시럽, 휘핑, 오트밀크" */
+    public static String labels() {
+        StringBuilder sb = new StringBuilder();
+        for (Option option : values()) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append(option.label);
+        }
+        return sb.toString();
     }
 
     public static Option fromLabel(String text) {

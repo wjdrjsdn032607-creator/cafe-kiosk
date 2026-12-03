@@ -106,7 +106,7 @@ cafe-kiosk/
     │   ├─ SampleData.java     시연용 샘플 메뉴·회원·쿠폰
     │   ├─ common/             CafeException (업무 규칙 위반 예외)
     │   ├─ domain/
-    │   │   ├─ menu/           MenuItem, Beverage, Coffee, Tea, Smoothie, Dessert, OptionDecorator, ExtraShot, Syrup, WhippedCream, Option
+    │   │   ├─ menu/           MenuItem, Beverage, Coffee, Tea, Smoothie, Dessert, OptionDecorator, ExtraShot, Syrup, WhippedCream, OatMilk, Option
     │   │   ├─ member/         Customer, Member, GuestMember, MembershipGrade, RateBasedGrade, Bronze, Silver, Gold, GuestGrade
     │   │   ├─ discount/       DiscountPolicy, GradeDiscount, Coupon, AmountCoupon, PercentCoupon
     │   │   ├─ payment/        Payment, CardPayment, PointPayment, PaymentType
@@ -243,7 +243,7 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 
 | 테스트 클래스 | 개수 | 확인 내용 |
 |---|---|---|
-| `MenuItemTest` | 10 | 사이즈·옵션 가격, 스무디 온도 제한, 디저트 옵션 금지, 옵션 겹치기 |
+| `MenuItemTest` | 12 | 사이즈·옵션 가격, 스무디 온도 제한, 디저트 옵션 금지, 옵션 겹치기, 오트밀크 옵션, 옵션 안내 문구 |
 | `MemberTest` | 10 | 적립, 자동 승급, 골드 보너스, 포인트 부족, 적립 취소, 취소 시 등급 재계산, 비회원 |
 | `DiscountPolicyTest` | 5 | 등급 할인, 쿠폰(정액/정률/만료/재사용) |
 | `DiscountCalculatorTest` | 5 | 할인 적용 순서, 남은 금액까지만 할인, 할인 0원 정책 처리 |
@@ -310,6 +310,8 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | 13주차 | `Order`가 할인 계산과 주문 상태 관리를 함께 담당 | 할인 계산을 `DiscountCalculator`로 분리 | **단일 책임** 원칙에 따라 할인 계산 방식이 바뀌면 `DiscountCalculator` 한 곳에서 수정할 수 있음 |
 | 14주차 | `DiscountCalculator`가 `Customer`를 받아 등급 할인을 직접 만들고, `Order`는 같은 메뉴를 수량만큼 반복 저장한 뒤 다시 묶음 | 할인 목록(등급 → 자동 할인 → 쿠폰)은 `OrderService`가 조립하고 `DiscountCalculator`는 `DiscountPolicy` 목록만 적용. `Order`는 `OrderLine`(메뉴, 수량)으로 저장 | 계산기는 할인 종류를 몰라도 되고(**의존성 역전**), 가짜 정책만으로 테스트할 수 있음. 수량을 그대로 저장해서 객체 비교로 다시 묶는 코드가 없어짐 |
 | 14주차 | 같은 메뉴를 나눠 담으면 영수증에 여러 줄로 나옴 | `Order.addItem()`이 같은 메뉴가 있으면 그 줄의 수량을 늘림. 같은 메뉴인지는 `OrderLine.hasSameMenu()`가 메뉴 ID와 영수증 항목으로 판단 | 음료는 담을 때마다 새 객체라 객체 비교로는 합칠 수 없음. **단일 책임**: 같은 줄인지의 판단은 `OrderLine`이 맡음 |
+
+| 13주차 | 옵션 안내 문구(`"샷추가, 시럽, 휘핑"`)가 `OrderScreen`에 직접 적혀 있어, 새 옵션을 추가하면 화면 코드도 고쳐야 했음 | `Option.labels()`가 enum 목록으로 안내 문구를 만들고 `OrderScreen`은 이를 호출. 확인용으로 오트밀크(+600원) 옵션을 `OatMilk` 클래스와 `Option` 한 줄로 추가 | 개방-폐쇄: 이제 새 옵션은 `OptionDecorator` 하위 클래스 하나와 `Option` 한 줄만 추가하면 되고 `Order`·`OrderService`·`OrderScreen`은 그대로. 오트밀크 추가로 직접 확인함 (조민규) |
 
 > 11~12주차 행은 설계 초안(11/5)과 팀 기준 코드(11/19)를 비교해서 바뀐 점을 적었다.
 

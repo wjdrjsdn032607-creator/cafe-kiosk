@@ -86,6 +86,24 @@ class MenuItemTest {
     }
 
     @Test
+    void 오트밀크_옵션은_600원이_추가되고_영수증_줄이_생긴다() {
+        MenuItem latte = new Coffee("C2", "카페라떼", 3500, Size.S, Temperature.ICE);
+        MenuItem result = Option.fromLabel("오트밀크").applyTo(latte);
+
+        assertEquals(3500 + 600, result.price());
+        assertTrue(result.description().contains("오트밀크"));
+        assertEquals(600, result.priceLines().get(1).amount());
+    }
+
+    @Test
+    void 옵션_안내_문구는_Option_목록에서_만들어진다() {
+        String labels = Option.labels();
+        for (Option option : Option.values()) {
+            assertTrue(labels.contains(option.getLabel()));
+        }
+    }
+
+    @Test
     void 음수_가격은_생성할_수_없다() {
         assertThrows(IllegalArgumentException.class, () -> new Dessert("D1", "쿠키", -1));
     }
