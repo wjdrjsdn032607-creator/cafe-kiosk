@@ -47,7 +47,12 @@ public class OrderScreen {
                 if (number == 0) {
                     break;
                 }
-                items.add(readItem(menu.get(number - 1)));
+                MenuItem selected = menu.get(number - 1);
+                if (selected.isSoldOut()) {
+                    out.println("  선택하신 '" + selected.getName() + "' 메뉴는 현재 품절입니다. 다른 메뉴를 선택해 주세요.");
+                    continue;
+                }
+                items.add(readItem(selected));
                 out.println("  담았어요. (현재 " + items.size() + "종류)");
             }
             if (items.isEmpty()) {
@@ -61,8 +66,8 @@ public class OrderScreen {
     }
 
     /**
-     * 회원 번호·쿠폰은 입력하는 즉시 확인해서, 틀리면 그 칸만 다시 물어본다.
-     * 결제(예: 포인트 부족)에서 실패하면 담아둔 메뉴는 그대로 두고 결제 수단만 다시 고르게 한다.
+     * - 회원 번호·쿠폰은 입력하는 즉시 확인해서, 틀리면 그 칸만 다시 물어본다.
+     * - 결제(예: 포인트 부족)에서 실패하면 담아둔 메뉴는 그대로 두고 결제 수단만 다시 고르게 한다.
      */
     private void checkoutWithRetry(List<OrderItemRequest> items) {
         String memberId = readMemberId();
