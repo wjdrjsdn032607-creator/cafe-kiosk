@@ -19,6 +19,7 @@
 | 2026-12-02 | 정건우 | Claude·Claude Code | 주문 수량을 `OrderLine`으로 관리하고 할인 정책 조립을 `OrderService`로 옮기는 코드·테스트 작성에 AI 활용. Claude Code로 README 수정, 테스트 실행, 커밋·푸시 | `./gradlew clean test` 60개 통과 (정건우 PC, Claude Code로 실행) |
 | 2026-12-03 | 신준서 | ChatGPT·Codex | 회원 등급을 MembershipGrade 인터페이스로 둔 이유와 비회원을 GuestMember 객체로 처리한 이유를 실제 코드와 대조해 정리함 | 3번 설계 표에 두 설명을 반영하고 GitHub main에서 확인함. README 팀 구성 표의 GitHub 아이디도 보완함 |
 | 2026-12-03 | 정건우 | Claude Code | 같은 메뉴를 나눠 담으면 한 줄로 합치는 코드·테스트 작성, 콘솔 확인, README·담당 문서·클래스 다이어그램 갱신 | 같은 메뉴 합치기는 PR #5로 올려 `2493105-eng` 계정이 병합. 테스트 62개 통과 (Claude Code로 실행) |
+| 2026-12-03 | 심은지 | Claude | 최신 main 검토(문서와 코드가 안 맞는 곳 찾기), `PaymentTest`·쿠폰 복구 테스트 작성, class-owners C 파트에 할인 순서·쿠폰 사용 시점·새 할인 시연 순서 정리 | 할인 순서와 쿠폰 사용 시점 설명은 코드를 직접 따라가며 확인. IntelliJ에서 테스트 71개 통과 확인 |
 
 ## 3. 팀에서 직접 결정한 객체지향 설계
 
@@ -30,6 +31,7 @@
 | 옵션을 Decorator로 겹치는 이유 | (작성 예정) |
 | 비회원을 `null`이 아니라 `GuestMember` 객체로 둔 이유 | `GuestMember`도 `Customer`를 구현하고 등급 할인과 포인트 적립이 0이어서 주문할 때 회원 여부를 따로 검사할 필요가 없음 |
 | 서비스에 계산 로직을 두지 않은 이유 | (작성 예정) |
+| 주문 취소 시 쿠폰 복구를 `onCancelled()`로 한 이유 (C, 심은지) | `Order.cancel()`에 "쿠폰이면 사용 여부를 되돌린다"는 `if`를 넣으면 `Order`가 쿠폰이라는 구체 클래스를 알아야 하고 할인 종류가 늘 때마다 `Order`를 고쳐야 한다. 그래서 결제 성공 때 호출하는 `onApplied()`와 짝이 되는 `onCancelled()`를 `DiscountPolicy`에 기본(default) 메소드로 두고, 되돌릴 것이 있는 `Coupon`만 오버라이딩하기로 했다. `Order`는 모든 할인에 같은 메소드를 호출하기만 한다. (다형성, 개방-폐쇄) |
 
 ## 4. 코드 이해 점검 (발표 대비)
 
