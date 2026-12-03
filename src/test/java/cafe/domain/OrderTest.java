@@ -217,6 +217,32 @@ class OrderTest {
     }
 
     @Test
+    void 같은_메뉴를_나눠_담으면_한_줄로_수량이_합쳐진다() {
+        Order order = new Order("O-1", gold, clock);
+        order.addItem(new Dessert("D1", "쿠키", 2_500));
+        order.addItem(new Dessert("D2", "케이크", 5_000));
+        order.addItem(new Dessert("D1", "쿠키", 2_500), 2);
+        order.addItem(largeAmericanoWithShotAndSyrup());
+        order.addItem(largeAmericanoWithShotAndSyrup());   // 새로 만든 객체여도 구성이 같으면 합친다
+
+        assertEquals(3, order.getLines().size());
+        assertEquals(3, order.getLines().get(0).quantity());
+        assertEquals(2, order.getLines().get(2).quantity());
+        assertEquals(22_100, order.subtotal());   // 2,500 x 3 + 5,000 + 4,800 x 2
+    }
+
+    @Test
+    void 사이즈나_옵션이_다르면_다른_줄이다() {
+        Order order = new Order("O-1", gold, clock);
+        order.addItem(new Coffee("C01", "아메리카노", 3000, Size.S, Temperature.ICE));
+        order.addItem(new Coffee("C01", "아메리카노", 3000, Size.L, Temperature.ICE));
+        order.addItem(new Coffee("C01", "아메리카노", 3000, Size.S, Temperature.HOT));
+        order.addItem(new ExtraShot(new Coffee("C01", "아메리카노", 3000, Size.S, Temperature.ICE)));
+
+        assertEquals(4, order.getLines().size());
+    }
+
+    @Test
     void 수량이_1_미만이면_예외이다() {
         Order order = new Order("O-1", gold, clock);
         assertThrows(IllegalArgumentException.class, () -> order.addItem(new Dessert("D1", "쿠키", 2_500), 0));
