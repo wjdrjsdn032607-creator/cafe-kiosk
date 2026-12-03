@@ -179,7 +179,7 @@ public class OrderScreen {
 
     private List<Option> readOptions() {
         while (true) {
-            String line = in.readLine("옵션 (샷추가, 시럽, 휘핑 / 없으면 엔터): ");
+            String line = in.readLine("옵션 (" + Option.labels() + " / 없으면 엔터): ");
             try {
                 List<Option> options = new ArrayList<>();
                 for (String token : line.split(",")) {

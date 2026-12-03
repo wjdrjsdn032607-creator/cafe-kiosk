@@ -89,7 +89,7 @@ cafe-kiosk/
     │   ├─ SampleData.java     시연용 샘플 메뉴·회원·쿠폰
     │   ├─ common/             CafeException (업무 규칙 위반 예외)
     │   ├─ domain/
-    │   │   ├─ menu/           MenuItem, Beverage, Coffee, Tea, Smoothie, Dessert, OptionDecorator, ExtraShot, Syrup, WhippedCream, Option
+    │   │   ├─ menu/           MenuItem, Beverage, Coffee, Tea, Smoothie, Dessert, OptionDecorator, ExtraShot, Syrup, WhippedCream, OatMilk, Option
     │   │   ├─ member/         Customer, Member, GuestMember, MembershipGrade, RateBasedGrade, Bronze, Silver, Gold, GuestGrade
     │   │   ├─ discount/       DiscountPolicy, GradeDiscount, Coupon, AmountCoupon, PercentCoupon
     │   │   ├─ payment/        Payment, CardPayment, PointPayment, PaymentType
@@ -226,7 +226,7 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 
 | 테스트 클래스 | 개수 | 확인 내용 |
 |---|---|---|
-| `MenuItemTest` | 10 | 사이즈·옵션 가격, 스무디 온도 제한, 디저트 옵션 금지, 옵션 겹치기 |
+| `MenuItemTest` | 12 | 사이즈·옵션 가격, 스무디 온도 제한, 디저트 옵션 금지, 옵션 겹치기, 오트밀크 옵션, 옵션 안내 문구 |
 | `MemberTest` | 10 | 적립, 자동 승급, 골드 보너스, 포인트 부족, 적립 취소, 취소 시 등급 재계산, 비회원 |
 | `DiscountPolicyTest` | 5 | 등급 할인, 쿠폰(정액/정률/만료/재사용) |
 | `OrderTest` | 13 | 할인 순서와 금액, 취소·환원, 취소 시 쿠폰 복구, 결제 실패 시 상태 유지, 포인트 결제 적립 제외, 영수증 등급 고정 |
@@ -288,6 +288,8 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | 13주차 | 주문을 취소해도 쓴 쿠폰이 "사용됨"으로 남음 | `DiscountPolicy`에 `onCancelled()`(기본은 아무 일 안 함)를 추가하고 `Coupon`만 오버라이딩해서 사용 여부를 되돌림. `Order`는 적용한 할인 목록을 기억했다가 취소 때 호출 | `onApplied()`와 짝을 맞춤. `Order`는 쿠폰인지 묻지 않고 모든 할인에 같은 메소드를 호출 (**다형성**). 새 할인이 생겨도 `Order`는 그대로 (**개방-폐쇄**) |
 | 13주차 | 주문 화면이 공통 사이즈 추가금을 표시해 스무디 L 안내 금액과 실제 금액이 달랐음 | 선택한 사이즈의 메뉴 가격에서 기본가를 빼 추가금을 표시하도록 변경 | 메뉴별 가격 계산을 주문 화면에서도 재사용해 안내 금액과 결제 금액이 일치함 |
 | 13주차 | `Order`가 할인 계산과 주문 상태 관리를 함께 담당 | 할인 계산을 `DiscountCalculator`로 분리 | **단일 책임** 원칙에 따라 할인 적용 순서가 바뀌면 계산 로직을 `DiscountCalculator` 한 곳에서 수정할 수 있음 |
+
+| 13주차 | 옵션 안내 문구(`"샷추가, 시럽, 휘핑"`)가 `OrderScreen`에 직접 적혀 있어, 새 옵션을 추가하면 화면 코드도 고쳐야 했음 | `Option.labels()`가 enum 목록으로 안내 문구를 만들고 `OrderScreen`은 이를 호출. 확인용으로 오트밀크(+600원) 옵션을 `OatMilk` 클래스와 `Option` 한 줄로 추가 | 개방-폐쇄: 이제 새 옵션은 `OptionDecorator` 하위 클래스 하나와 `Option` 한 줄만 추가하면 되고 `Order`·`OrderService`·`OrderScreen`은 그대로. 오트밀크 추가로 직접 확인함 (조민규) |
 
 > 11~12주차 행은 설계 초안(11/5)과 팀 기준 코드(11/19)를 비교해서 바뀐 점을 적었다.
 
