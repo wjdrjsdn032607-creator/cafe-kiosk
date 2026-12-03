@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 사용 도구 | Claude (Anthropic), ChatGPT·Codex (OpenAI) |
+| 사용 도구 | Claude (Anthropic), ChatGPT·Codex (OpenAI), Gemini (Google) |
 | 활용 수준 | **(팀에서 최종 확정)** 팀이 직접 구현·수정한 비중에 따라 조정할 예정. |
 
 ## 2. 활용 내역 (매주 추가)
@@ -20,6 +20,7 @@
 | 2026-12-03 | 신준서 | ChatGPT·Codex | 회원 등급을 MembershipGrade 인터페이스로 둔 이유와 비회원을 GuestMember 객체로 처리한 이유를 실제 코드와 대조해 정리함 | 3번 설계 표에 두 설명을 반영하고 GitHub main에서 확인함. README 팀 구성 표의 GitHub 아이디도 보완함 |
 | 2026-12-03 | 정건우 | Claude Code | 같은 메뉴를 나눠 담으면 한 줄로 합치는 코드·테스트 작성, 콘솔 확인, README·담당 문서·클래스 다이어그램 갱신 | 같은 메뉴 합치기는 PR #5로 올려 `2493105-eng` 계정이 병합. 테스트 62개 통과 (Claude Code로 실행) |
 | 2026-12-03 | 심은지 | Claude | 최신 main 검토(문서와 코드가 안 맞는 곳 찾기), `PaymentTest`·쿠폰 복구 테스트 작성, class-owners C 파트에 할인 순서·쿠폰 사용 시점·새 할인 시연 순서 정리 | 할인 순서와 쿠폰 사용 시점 설명은 코드를 직접 따라가며 확인. IntelliJ에서 테스트 71개 통과 확인 |
+| 2026-12-03 | 조민규 | Gemini | `OatMilk` 옵션 추가 및 `Option.labels()` 안내 문구 자동화 패치 적용·Git PR 절차 수행 | `MenuItemTest` 2건 추가(`55 passed`) 및 콘솔 주문 영수증(`+ 오트밀크 600`) 직접 실행 검증 |
 
 ## 3. 팀에서 직접 결정한 객체지향 설계
 

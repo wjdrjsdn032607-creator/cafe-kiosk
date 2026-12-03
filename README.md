@@ -58,7 +58,7 @@ GOLD 등급 할인                    -240
 
 | 담당 | 팀원 | GitHub | 역할 | 주요 클래스 |
 |---|---|---|---|---|
-| A | 조민규 | (TODO) | 메뉴·옵션 | `MenuItem` 계층, `OptionDecorator` 계층 |
+| A | 조민규 | `mkcho020810` | 메뉴·옵션 | `MenuItem` 계층, `OptionDecorator` 계층 |
 | B | 신준서 | `2493105-eng` | 회원·등급·포인트 | `Member`, `GuestMember`, `MembershipGrade` 구현체 |
 | C | 심은지 | `eunz-711` | 할인·결제 | `DiscountPolicy` 구현체, `Payment` 계층 |
 | D | 정건우 | `wjdrjsdn032607-creator` | 주문·연결·콘솔 UI | `Order`, `OrderService`, `DiscountCalculator`, `Receipt`, `ConsoleApp` |
@@ -73,7 +73,7 @@ https://github.com/wjdrjsdn032607-creator/cafe-kiosk
 
 | 팀원 | Git 작성자 이름 | 참여 내용 |
 |---|---|---|
-| 조민규 (A) | - | **(TODO)** 참여 내용 작성 (2026-12-03 기준 이 저장소에 커밋 없음) |
+| 조민규 (A) | `조민규` | 오트밀크 옵션(`OatMilk`) 추가, 옵션 안내 문구를 `Option.labels()`로 자동 생성, `MenuItemTest` 2개 추가, README·담당 문서·AI 활용 기록 작성 |
 | 신준서 (B) | `sinjunseo`, `2493105-eng` | 사이즈별 추가금 표시 오류 수정, 할인 계산을 `DiscountCalculator`로 분리, 회원 등급·비회원 객체의 설계 이유와 AI 활용 기록 작성, PR 병합 |
 | 심은지 (C) | `심은지` | 해피아워 기능 삭제, 주문번호 소비·포인트 적립·등급 강등·입력 오류 처리·영수증 수정, 주문 취소 시 쿠폰 복구, 결제 테스트(`PaymentTest`) 추가, 할인 순서·쿠폰 사용 시점·새 할인 시연 정리, 테스트와 문서 갱신 |
 | 정건우 (D) | `정건우`, `wjdrjsdn0326` | 프로젝트 초안 업로드, 주문 수량을 `OrderLine`으로 관리, 할인 정책 조립을 `OrderService`로 이동, 같은 메뉴 수량 합치기, README·설계 문서 갱신 |
@@ -229,11 +229,11 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 
 | 항목 | 내용 |
 |---|---|
-| 사용 도구 | Claude (Anthropic), ChatGPT·Codex (OpenAI) |
+| 사용 도구 | Claude (Anthropic), ChatGPT·Codex (OpenAI), Gemini (Google) |
 | 활용 수준 | **(TODO) 팀에서 확정.** 초안 생성 시점은 3단계에 해당 |
 | 주요 활용 내용 | 주제 선정 논의, 클래스 설계, 코드·테스트·문서 초안 생성 |
-| 팀에서 검토·수정한 부분 | (심은지) 해피아워 기능 제외: 실제 시각에 따라 결과가 달라져 시연·테스트가 불안정해서 팀 결정으로 뺌. 콘솔로 직접 주문해 보며 AI 초안의 문제 7개를 찾아 고침 (결제 실패 시 주문번호 소비, 영수증 수량 표시, 포인트 결제 적립, 취소 시 등급·쿠폰 복구, 회원번호·쿠폰 입력 오류 처리, 영수증 등급 고정. 자세한 내용은 9장). 고칠 때마다 JUnit 테스트를 추가해 확인 (46개 → 53개)<br>**(TODO)** 다른 팀원이 검토·수정한 내용을 이어서 적는다 |
-| 팀에서 직접 결정한 설계 | **(TODO)** 근거는 `docs/ai-usage-log.md`의 3번 표에 작성 |
+| 팀에서 검토·수정한 부분 | (심은지) 해피아워 기능 제외: 실제 시각에 따라 결과가 달라져 시연·테스트가 불안정해서 팀 결정으로 뺌. 콘솔로 직접 주문해 보며 AI 초안의 문제 7개를 찾아 고침 (결제 실패 시 주문번호 소비, 영수증 수량 표시, 포인트 결제 적립, 취소 시 등급·쿠폰 복구, 회원번호·쿠폰 입력 오류 처리, 영수증 등급 고정. 자세한 내용은 9장). 고칠 때마다 JUnit 테스트를 추가해 확인 (46개 → 53개)<br>(심은지) `PaymentTest`와 쿠폰 복구 테스트를 추가하고 할인 순서·쿠폰 사용 시점을 코드를 따라가며 확인<br>(신준서) 딸기 스무디 사이즈별 추가금 오류를 확인해 수정, 회원 등급·비회원 객체의 설계 이유를 코드와 대조해 정리<br>(조민규) 오트밀크 옵션을 추가하고 콘솔 영수증을 직접 실행해 확인<br>(팀) `Gold` 보너스 적립 규칙을 팀 회의에서 변경 |
+| 팀에서 직접 결정한 설계 | 등급을 `MembershipGrade` 인터페이스로 분리, 비회원을 `GuestMember` 객체로 처리, 취소 시 쿠폰 복구를 `onCancelled()`로 처리. 근거는 [`docs/ai-usage-log.md`](docs/ai-usage-log.md)의 3번 표 |
 
 자세한 주차별 기록은 [`docs/ai-usage-log.md`](docs/ai-usage-log.md)에 있다.
 
@@ -250,11 +250,12 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | `DiscountCalculatorTest` | 5 | 할인 적용 순서, 남은 금액까지만 할인, 할인 0원 정책 처리 |
 | `OrderTest` | 17 | 할인 순서와 금액, 취소·환원, 취소 시 쿠폰 복구, 결제 실패 시 상태 유지, 포인트 결제 적립 제외, 영수증 등급 고정, 수량 관리, 같은 메뉴 합치기 |
 | `OrderServiceTest` | 15 | 주문 전체 흐름, 없는 회원·메뉴·쿠폰, 취소 후 같은 쿠폰 재사용, 내역 조회, 결제 실패 시 주문번호 유지, 수량 표시, 결제 전 회원·쿠폰 확인 |
-| **합계** | **71** | 71개 모두 통과 |
+| **합계** | **73** | 73개 모두 통과 |
 
 > 팀 환경 실행 결과: 2026-11-25, Windows 11 · JDK 21 · IntelliJ에서 `src/test` 전체 실행, **53개 모두 통과** (심은지)
 > 2026-12-03, macOS · JDK 21 · `./gradlew clean test` 실행, **62개 모두 통과** (정건우 PC, Claude Code로 실행)
 > 2026-12-03, Windows 11 · JDK 21 · IntelliJ에서 `src/test` 전체 실행, **71개 모두 통과** (심은지, `PaymentTest` 추가 후)
+> 2026-12-03, macOS · JDK 21 · PR #6·#7 병합 후 `./gradlew clean test` 실행, **73개 모두 통과** (정건우 PC, Claude Code로 실행)
 
 ### 콘솔 기능 점검 (수동)
 
@@ -312,8 +313,7 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | 13주차 | `Order`가 할인 계산과 주문 상태 관리를 함께 담당 | 할인 계산을 `DiscountCalculator`로 분리 | **단일 책임** 원칙에 따라 할인 계산 방식이 바뀌면 `DiscountCalculator` 한 곳에서 수정할 수 있음 |
 | 14주차 | `DiscountCalculator`가 `Customer`를 받아 등급 할인을 직접 만들고, `Order`는 같은 메뉴를 수량만큼 반복 저장한 뒤 다시 묶음 | 할인 목록(등급 → 자동 할인 → 쿠폰)은 `OrderService`가 조립하고 `DiscountCalculator`는 `DiscountPolicy` 목록만 적용. `Order`는 `OrderLine`(메뉴, 수량)으로 저장 | 계산기는 할인 종류를 몰라도 되고(**의존성 역전**), 가짜 정책만으로 테스트할 수 있음. 수량을 그대로 저장해서 객체 비교로 다시 묶는 코드가 없어짐 |
 | 14주차 | 같은 메뉴를 나눠 담으면 영수증에 여러 줄로 나옴 | `Order.addItem()`이 같은 메뉴가 있으면 그 줄의 수량을 늘림. 같은 메뉴인지는 `OrderLine.hasSameMenu()`가 메뉴 ID와 영수증 항목으로 판단 | 음료는 담을 때마다 새 객체라 객체 비교로는 합칠 수 없음. **단일 책임**: 같은 줄인지의 판단은 `OrderLine`이 맡음 |
-
-| 13주차 | 옵션 안내 문구(`"샷추가, 시럽, 휘핑"`)가 `OrderScreen`에 직접 적혀 있어, 새 옵션을 추가하면 화면 코드도 고쳐야 했음 | `Option.labels()`가 enum 목록으로 안내 문구를 만들고 `OrderScreen`은 이를 호출. 확인용으로 오트밀크(+600원) 옵션을 `OatMilk` 클래스와 `Option` 한 줄로 추가 | 개방-폐쇄: 이제 새 옵션은 `OptionDecorator` 하위 클래스 하나와 `Option` 한 줄만 추가하면 되고 `Order`·`OrderService`·`OrderScreen`은 그대로. 오트밀크 추가로 직접 확인함 (조민규) |
+| 14주차 | 옵션 안내 문구(`"샷추가, 시럽, 휘핑"`)가 `OrderScreen`에 직접 적혀 있어, 새 옵션을 추가하면 화면 코드도 고쳐야 했음 | `Option.labels()`가 enum 목록으로 안내 문구를 만들고 `OrderScreen`은 이를 호출. 확인용으로 오트밀크(+600원) 옵션을 `OatMilk` 클래스와 `Option` 한 줄로 추가 | 개방-폐쇄: 이제 새 옵션은 `OptionDecorator` 하위 클래스 하나와 `Option` 한 줄만 추가하면 되고 `Order`·`OrderService`·`OrderScreen`은 그대로. 오트밀크 추가로 직접 확인함 (조민규) |
 
 > 11~12주차 행은 설계 초안(11/5)과 팀 기준 코드(11/19)를 비교해서 바뀐 점을 적었다.
 
