@@ -45,12 +45,19 @@ public class Order {
         addItem(item, 1);
     }
 
-    /** 같은 메뉴를 수량만큼 담는다. 수량은 주문이 직접 관리하고, 영수증이 그대로 읽는다. */
+    /** 메뉴를 수량만큼 담는다. 이미 담은 것과 같은 메뉴면 그 줄의 수량을 늘린다. */
     public void addItem(MenuItem item, int quantity) {
         if (status != OrderStatus.CREATED) {
             throw new CafeException("결제가 끝난 주문에는 메뉴를 추가할 수 없어요.");
         }
-        lines.add(new OrderLine(Objects.requireNonNull(item, "메뉴가 필요해요."), quantity));
+        OrderLine added = new OrderLine(Objects.requireNonNull(item, "메뉴가 필요해요."), quantity);
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).hasSameMenu(added.item())) {
+                lines.set(i, lines.get(i).plus(added.quantity()));
+                return;
+            }
+        }
+        lines.add(added);
     }
 
     /** 할인 전 금액 (모든 줄의 금액 합). */
