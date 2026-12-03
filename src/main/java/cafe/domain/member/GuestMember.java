@@ -48,6 +48,11 @@ public class GuestMember implements Customer {
     }
 
     @Override
+    public void checkCanReverse(int earnedPoints) {
+        // 비회원은 회수할 적립 포인트가 없다.
+    }
+
+    @Override
     public void reverseEarn(int paidAmount, int earnedPoints) {
         // 비회원은 적립이 없으므로 할 일이 없다.
     }

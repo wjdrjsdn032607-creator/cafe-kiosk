@@ -92,6 +92,13 @@ public class Member implements Customer {
     }
 
     @Override
+    public void checkCanReverse(int earnedPoints) {
+        if (points < earnedPoints) {
+            throw new CafeException("적립 포인트를 회수할 수 없어 주문을 취소할 수 없어요. (보유 " + points + ", 필요 " + earnedPoints + ")");
+        }
+    }
+
+    @Override
     public void reverseEarn(int paidAmount, int earnedPoints) {
         points = Math.max(0, points - earnedPoints);
         totalSpent = Math.max(0, totalSpent - paidAmount);

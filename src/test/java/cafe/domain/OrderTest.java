@@ -98,6 +98,34 @@ class OrderTest {
     }
 
     @Test
+    void 적립_포인트를_썼으면_포인트_주문을_먼저_취소해야_카드_주문을_취소할_수_있다() {
+        Member member = new Member("M1", "브론즈");
+        Order cardOrder = new Order("O-1", member, clock);
+        cardOrder.addItem(new Dessert("D1", "케이크", 10_000));
+        cardOrder.checkout(new CardPayment("TEST", 10_000), withGrade(member));
+        assertEquals(100, member.getPoints());
+
+        Order pointOrder = new Order("O-2", member, clock);
+        pointOrder.addItem(new Dessert("D2", "캔디", 100));
+        pointOrder.checkout(new PointPayment(member), withGrade(member));
+        assertEquals(0, member.getPoints());
+
+        assertThrows(CafeException.class, cardOrder::cancel);
+        assertEquals(OrderStatus.PAID, cardOrder.getStatus());
+        assertEquals(0, member.getPoints());
+        assertEquals(10_000, member.getTotalSpent());
+
+        pointOrder.cancel();
+        assertEquals(OrderStatus.CANCELLED, pointOrder.getStatus());
+        assertEquals(100, member.getPoints());
+
+        cardOrder.cancel();
+        assertEquals(OrderStatus.CANCELLED, cardOrder.getStatus());
+        assertEquals(0, member.getPoints());
+        assertEquals(0, member.getTotalSpent());
+    }
+
+    @Test
     void 취소하면_사용한_쿠폰을_다시_쓸_수_있다() {
         Order order = new Order("O-1", gold, clock);
         order.addItem(largeAmericanoWithShotAndSyrup());

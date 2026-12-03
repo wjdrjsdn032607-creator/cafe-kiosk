@@ -106,6 +106,7 @@ public class Order {
         if (status != OrderStatus.PAID) {
             throw new CafeException("결제 전 주문은 취소할 수 없어요.");
         }
+        customer.checkCanReverse(earnedPoints);
         payment.refund(paidAmount);
         customer.reverseEarn(payment.earnableAmount(paidAmount), earnedPoints);
         appliedPolicies.forEach(DiscountPolicy::onCancelled);   // 쿠폰이면 다시 쓸 수 있게 됨
