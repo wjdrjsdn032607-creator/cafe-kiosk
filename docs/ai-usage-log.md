@@ -17,6 +17,7 @@
 | 2026-11-26 | 신준서 | ChatGPT | `OrderScreen`이 메뉴의 실제 가격에서 기본가를 빼 추가금을 표시하도록 수정 | 딸기 스무디 S·M·L 추가금이 각각 0원·500원·1,500원으로 표시되는지 확인 |
 | 2026-11-26 | 신준서 | ChatGPT·Codex | `Order`에서 할인 계산을 `DiscountCalculator`로 분리하는 설계와 코드 수정에 AI를 활용하고, 단일 책임 원칙을 적용한 이유를 README에 정리함 | IntelliJ에서 변경 사항을 확인하고 PR #3을 생성함 |
 | 2026-12-02 | 정건우 | Claude·Claude Code | 주문 수량을 `OrderLine`으로 관리하고 할인 정책 조립을 `OrderService`로 옮기는 코드·테스트 작성에 AI 활용. Claude Code로 README 수정, 테스트 실행, 커밋·푸시 | `./gradlew clean test` 60개 통과 (정건우 PC, Claude Code로 실행) |
+| 2026-12-03 | 신준서 | ChatGPT·Codex | 회원 등급을 MembershipGrade 인터페이스로 둔 이유와 비회원을 GuestMember 객체로 처리한 이유를 실제 코드와 대조해 정리함 | 3번 설계 표에 두 설명을 반영하고 GitHub main에서 확인함. README 팀 구성 표의 GitHub 아이디도 보완함 |
 | 2026-12-03 | 정건우 | Claude Code | 같은 메뉴를 나눠 담으면 한 줄로 합치는 코드·테스트 작성, 콘솔 확인, README·담당 문서·클래스 다이어그램 갱신 | 같은 메뉴 합치기는 PR #5로 올려 `2493105-eng` 계정이 병합. 테스트 62개 통과 (Claude Code로 실행) |
 
 ## 3. 팀에서 직접 결정한 객체지향 설계
