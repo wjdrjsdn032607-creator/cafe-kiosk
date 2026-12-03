@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -106,5 +107,21 @@ class MenuItemTest {
     @Test
     void 음수_가격은_생성할_수_없다() {
         assertThrows(IllegalArgumentException.class, () -> new Dessert("D1", "쿠키", -1));
+    }
+
+    @Test
+    void 새로_생성된_메뉴의_품절_기본값은_false이다() {
+        MenuItem americano = new Coffee("C1", "아메리카노", 3000);
+        assertFalse(americano.isSoldOut());
+    }
+
+    @Test
+    void 메뉴의_품절_상태를_변경할_수_있다() {
+        MenuItem cake = new Dessert("D1", "치즈케이크", 6000);
+        cake.setSoldOut(true);
+        assertTrue(cake.isSoldOut());
+
+        cake.setSoldOut(false);
+        assertFalse(cake.isSoldOut());
     }
 }

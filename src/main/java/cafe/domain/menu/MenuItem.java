@@ -6,15 +6,16 @@ import java.util.Set;
 /**
  * 메뉴(주문 항목)의 최상위 추상 클래스.
  *
- * [추상성] price()/description()은 하위 클래스가 반드시 구현한다.
- * [은닉성] 필드는 private이고, 생성자에서 값을 검증한다.
- * [다형성] Order는 구체 종류(Coffee, Dessert 등)를 모르고 MenuItem 타입으로만 다룬다.
+ * - [추상성] price()/description()은 하위 클래스가 반드시 구현한다.
+ * - [은닉성] 필드는 private이고, 생성자에서 값을 검증한다.
+ * - [다형성] Order는 구체 종류(Coffee, Dessert 등)를 모르고 MenuItem 타입으로만 다룬다.
  */
 public abstract class MenuItem {
 
     private final String id;
     private final String name;
     private final int basePrice;
+    private boolean soldOut;
 
     protected MenuItem(String id, String name, int basePrice) {
         if (id == null || id.isBlank()) {
@@ -29,6 +30,7 @@ public abstract class MenuItem {
         this.id = id;
         this.name = name;
         this.basePrice = basePrice;
+        this.soldOut = false;
     }
 
     public String getId() {
@@ -41,6 +43,14 @@ public abstract class MenuItem {
 
     public int getBasePrice() {
         return basePrice;
+    }
+
+    public boolean isSoldOut() {
+        return soldOut;
+    }
+
+    public void setSoldOut(boolean soldOut) {
+        this.soldOut = soldOut;
     }
 
     /** 이 항목의 최종 가격 (사이즈, 옵션 포함). */
