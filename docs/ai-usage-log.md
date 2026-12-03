@@ -16,8 +16,8 @@
 | 2026-11-25 | 신준서 | ChatGPT | 딸기 스무디 L의 사이즈 선택 화면과 결제 금액을 비교 | 화면에 안내된 추가금(+1,000원)과 실제 추가금(+1,500원)이 다른 오류를 확인 |
 | 2026-11-26 | 신준서 | ChatGPT | `OrderScreen`이 메뉴의 실제 가격에서 기본가를 빼 추가금을 표시하도록 수정 | 딸기 스무디 S·M·L 추가금이 각각 0원·500원·1,500원으로 표시되는지 확인 |
 | 2026-11-26 | 신준서 | ChatGPT·Codex | `Order`에서 할인 계산을 `DiscountCalculator`로 분리하는 설계와 코드 수정에 AI를 활용하고, 단일 책임 원칙을 적용한 이유를 README에 정리함 | IntelliJ에서 변경 사항을 확인하고 PR #3을 생성함 |
-| 2026-12-02 | 정건우 | Claude·Claude Code | 주문 수량을 `OrderLine`으로 관리하고 할인 정책 조립을 `OrderService`로 옮기는 코드·테스트 작성에 AI 활용. Claude Code로 README 수정, 테스트 실행, 커밋·푸시 | (직접 확인하거나 고친 내용) `./gradlew clean test` 60개 통과 확인 |
-|  |  |  |  |  |
+| 2026-12-02 | 정건우 | Claude·Claude Code | 주문 수량을 `OrderLine`으로 관리하고 할인 정책 조립을 `OrderService`로 옮기는 코드·테스트 작성에 AI 활용. Claude Code로 README 수정, 테스트 실행, 커밋·푸시 | `./gradlew clean test` 60개 통과 (정건우 PC, Claude Code로 실행) |
+| 2026-12-03 | 정건우 | Claude Code | 같은 메뉴를 나눠 담으면 한 줄로 합치는 코드·테스트 작성, 콘솔 확인, README·담당 문서·클래스 다이어그램 갱신 | 같은 메뉴 합치기는 PR #5로 올려 `2493105-eng` 계정이 병합. 테스트 62개 통과 (Claude Code로 실행) |
 
 ## 3. 팀에서 직접 결정한 객체지향 설계
 
@@ -27,7 +27,7 @@
 |---|---|
 | 등급을 `enum`이 아니라 `MembershipGrade` 인터페이스로 둔 이유 | (작성 예정) |
 | 옵션을 Decorator로 겹치는 이유 | (작성 예정) |
-| 비회원을 `null`이 아니라 `GuestMember` 객체로 둔 이유 | (작성 예정)) |
+| 비회원을 `null`이 아니라 `GuestMember` 객체로 둔 이유 | (작성 예정) |
 | 서비스에 계산 로직을 두지 않은 이유 | (작성 예정) |
 
 ## 4. 코드 이해 점검 (발표 대비)

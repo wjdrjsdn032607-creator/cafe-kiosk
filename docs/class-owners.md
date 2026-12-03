@@ -10,7 +10,7 @@
 | A | 조민규 | 메뉴·옵션 | 14 | `domain.menu` |
 | B | 신준서 | 회원·등급·포인트 | 9 | `domain.member` |
 | C | 심은지 | 할인·결제 | 9 | `domain.discount`, `domain.payment` |
-| D | 정건우 | 주문·서비스·저장소·UI | 25 | `domain.order`, `service`, `repository`, `ui.console`, `common`, 루트 |
+| D | 정건우 | 주문·서비스·저장소·UI | 27 | `domain.order`, `service`, `repository`, `ui.console`, `common`, 루트 |
 
 > 분량 메모: D의 클래스 수가 많다. 저장소·화면 클래스를 각 파트로 나누는 방안(예: A가 `MenuService`·`MenuRepository`·`MenuScreen`, B가 `MemberService`·`MemberRepository`·`MemberScreen`, C가 `CouponRepository`)을 팀에서 정하면 이 문서의 담당만 바꾸면 된다.
 
@@ -85,7 +85,7 @@
 | `PointPayment` | 포인트 결제. 차감·환원은 `Customer`가 검증. 포인트로 낸 금액은 적립하지 않음 | 상속성, 다형성 | `doPay()`, `doRefund()`, `earnableAmount()`가 0 반환 |
 | `PaymentType` | 사용자가 고른 결제 수단과 `Payment` 클래스를 연결하는 enum | 추상성 | `create()` |
 
-**실행 흐름 예:** `Order.checkout()`이 할인 정책들을 등급, 쿠폰 순서로 돌며 `discount()`를 호출한다. 이어서 `payment.pay()`가 성공하면 `onApplied()`로 쿠폰이 사용 처리된다. 결제가 실패하면 쿠폰은 그대로 남는다. 주문을 취소하면 `Order.cancel()`이 `onCancelled()`를 호출해서 쿠폰을 다시 쓸 수 있게 돌려놓는다.
+**실행 흐름 예:** `OrderService`가 등급, 자동 할인, 쿠폰 순서로 목록을 만들고, `Order.checkout()`이 `DiscountCalculator`를 통해 순서대로 `discount()`를 호출한다. 이어서 `payment.pay()`가 성공하면 `onApplied()`로 쿠폰이 사용 처리된다. 결제가 실패하면 쿠폰은 그대로 남는다. 주문을 취소하면 `Order.cancel()`이 `onCancelled()`를 호출해서 쿠폰을 다시 쓸 수 있게 돌려놓는다.
 
 **새 유형 추가:** 새 할인(예: 생일 할인)은 `DiscountPolicy`를 구현해 `Main`의 `automaticPolicies`에 넣으면 되고, 새 결제 수단은 `Payment`를 상속해 `PaymentType`에 한 줄 추가한다.
 
@@ -93,18 +93,19 @@
 
 ---
 
-## D. 정건우: 주문·서비스·저장소·UI (26개)
+## D. 정건우: 주문·서비스·저장소·UI (27개)
 
-다른 세 파트를 연결하는 파트다. 주문의 규칙(계산·상태 전이)은 `Order`가 직접 가지고, 서비스는 객체를 연결만 한다.
+다른 세 파트를 연결하는 파트다. 주문의 상태 전이는 `Order`가, 할인 계산은 `DiscountCalculator`가 맡고, 서비스는 객체를 연결만 한다.
 
 | 클래스 | 역할 | OOP 원리 | 핵심 메소드·특징 |
 |---|---|---|---|
-| `Order` | 주문. 금액 합산, 할인 적용, 결제, 적립, 취소를 직접 처리. `status`는 `private` | 은닉성, 다형성 | `subtotal()`, `checkout()`, `cancel()`(환불·적립·쿠폰 되돌리기), `addItem()`, `getLines()`(수량 묶기), `getGradeAtOrder()`(주문 당시 등급) |
+| `Order` | 주문. 금액 합산, 결제, 적립, 취소를 처리. 할인 계산은 `DiscountCalculator`에 위임. `status`는 `private` | 은닉성, 다형성 | `subtotal()`, `checkout()`, `cancel()`(환불·적립·쿠폰 되돌리기), `addItem()`(같은 메뉴면 수량 합치기), `getLines()`, `getGradeAtOrder()`(주문 당시 등급) |
+| `DiscountCalculator` | 할인 정책 목록을 순서대로 적용해 최종 금액과 할인 내역을 계산 | 책임 분리, 다형성 | `calculate()`, 결과는 `Result` record |
 | `OrderStatus` | 주문 상태(생성, 결제 완료, 취소) | 은닉성 | 값 목록 |
 | `DiscountLine` | 적용된 할인 한 줄(이름, 금액) record | - | 값 객체 |
-| `OrderLine` | 영수증에 보여줄 한 줄(메뉴, 수량) record | - | `lineTotal()` |
+| `OrderLine` | 주문의 한 줄(메뉴, 수량) record. `Order`가 이 단위로 보관 | 은닉성 | `lineTotal()`, `hasSameMenu()`, `plus()` |
 | `Receipt` | 영수증. 출력은 하지 않고 문자열만 만들어 줌 | 책임 분리 | `format()` |
-| `OrderService` | 주문 흐름 연결(회원·메뉴·쿠폰 확인 → 주문 생성 → 결제). 계산은 하지 않음 | 책임 분리 | `placeOrder()`, `cancelOrder()`, `findOrders()`, `checkMember()`·`checkCoupon()`(결제 전 입력 확인) |
+| `OrderService` | 주문 흐름 연결(회원·메뉴·쿠폰 확인 → 할인 목록 구성 → 주문 생성 → 결제). 금액 계산은 하지 않음 | 책임 분리 | `placeOrder()`, `cancelOrder()`, `findOrders()`, `checkMember()`·`checkCoupon()`(결제 전 입력 확인) |
 | `MemberService` | 회원 가입·조회 | 책임 분리 | `register()`, `find()` |
 | `MenuService` | 메뉴 목록 조회 | 책임 분리 | `findAll()` |
 | `OrderRequest`, `OrderItemRequest` | UI가 입력받은 값을 서비스로 전달하는 record. 생성 시 검증 | 은닉성 | 생성자(compact) 검증 |
@@ -120,12 +121,12 @@
 **주문 한 건의 실행 흐름:**
 
 1. `OrderScreen.start()`가 메뉴·옵션·회원·쿠폰·결제 수단을 입력받아 `OrderRequest`를 만든다. 회원번호·쿠폰은 입력하자마자 `checkMember()`, `checkCoupon()`으로 확인한다.
-2. `OrderService.placeOrder()`가 회원, 메뉴(옵션 적용), 쿠폰을 확인하고 `Order`를 만든다.
-3. `Order.checkout()`이 할인을 순서대로 적용하고 `Payment.pay()`로 결제한다.
+2. `OrderService.placeOrder()`가 회원, 메뉴(옵션 적용), 쿠폰을 확인하고, 할인 목록(등급 → 자동 할인 → 쿠폰)을 만든 뒤 `Order`에 메뉴와 수량을 담는다.
+3. `Order.checkout()`이 `DiscountCalculator.calculate()`로 할인을 순서대로 적용하고 `Payment.pay()`로 결제한다.
 4. 결제가 성공하면 쿠폰이 사용 처리되고 `Customer.earn()`으로 포인트가 적립된다. 적립 기준 금액은 `Payment.earnableAmount()`가 정한다 (포인트 결제는 0원).
-5. 주문이 저장소에 저장되면서 주문번호가 확정되고, `Receipt.format()`이 만든 문자열을 `OrderScreen`이 출력한다. 같은 메뉴는 `OrderLine`으로 묶여 `x3`처럼 한 줄로 나온다.
+5. 주문이 저장소에 저장되면서 주문번호가 확정되고, `Receipt.format()`이 만든 문자열을 `OrderScreen`이 출력한다. 같은 메뉴는 담을 때 하나의 `OrderLine`으로 합쳐져 `x3`처럼 한 줄로 나온다.
 6. 취소하면 `Order.cancel()`이 환불, 적립 포인트·누적 금액·등급 되돌리기, 쿠폰 복구(`onCancelled()`)를 한다.
 
 **새 유형 추가:** 핵심 원칙은 `Order`와 `OrderService`를 고치지 않는 것이다. 새 메뉴·등급·할인·결제가 늘어도 이 클래스들은 바뀔 필요가 없어야 한다.
 
-**테스트:** `OrderTest` (13개), `OrderServiceTest` (15개)
+**테스트:** `OrderTest` (17개), `OrderServiceTest` (15개), `DiscountCalculatorTest` (5개)

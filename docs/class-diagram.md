@@ -173,6 +173,59 @@ classDiagram
     OrderScreen --> OrderService
 ```
 
+## 현재 설계: 주문·서비스 (2026-12-03, 담당 D)
+
+위 4번 그림은 초기 설계로 남겨 두고, 지금 코드의 구조는 아래와 같다.
+
+```mermaid
+classDiagram
+    direction LR
+    class Order {
+        -OrderStatus status
+        +addItem(MenuItem, int)
+        +checkout(Payment, List~DiscountPolicy~) Receipt
+        +cancel()
+        +subtotal() int
+    }
+    class OrderLine {
+        <<record>>
+        +MenuItem item
+        +int quantity
+        +lineTotal() int
+        +hasSameMenu(MenuItem) boolean
+        +plus(int) OrderLine
+    }
+    class DiscountCalculator {
+        +calculate(int, List~DiscountPolicy~)$ Result
+    }
+    class DiscountLine {
+        <<record>>
+    }
+    class OrderService {
+        +placeOrder(OrderRequest) Receipt
+        +cancelOrder(String) Receipt
+    }
+
+    Order *-- OrderLine : lines
+    OrderLine --> MenuItem
+    Order --> Customer
+    Order ..> DiscountCalculator
+    Order o-- DiscountLine
+    Order o-- DiscountPolicy : appliedPolicies
+    Order ..> Payment
+    Order ..> Receipt
+    DiscountCalculator ..> DiscountPolicy
+    DiscountCalculator ..> DiscountLine
+    OrderService --> Order
+    OrderService ..> GradeDiscount
+    OrderService --> MenuRepository
+    OrderService --> MemberRepository
+    OrderService --> OrderRepository
+    OrderService --> CouponRepository
+    ConsoleApp --> OrderScreen
+    OrderScreen --> OrderService
+```
+
 ## 설계 요약
 
 | 구분 | 설명 |
