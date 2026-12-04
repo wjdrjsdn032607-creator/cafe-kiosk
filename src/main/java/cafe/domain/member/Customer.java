@@ -23,6 +23,9 @@ public interface Customer {
 
     void restorePoints(int points);
 
+    /** 환불 전에 주문에서 적립한 포인트를 회수할 수 있는지 확인한다. */
+    void checkCanReverse(int earnedPoints);
+
     /** 주문 취소 시 적립했던 포인트와 누적 금액을 되돌리고, 등급을 다시 계산한다. */
     void reverseEarn(int paidAmount, int earnedPoints);
 }
