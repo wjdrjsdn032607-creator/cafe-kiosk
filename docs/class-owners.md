@@ -42,7 +42,7 @@
 
 **새 유형 추가:** 새 옵션은 `OptionDecorator`를 상속한 클래스를 만들고 `Option`에 한 줄 추가한다. 새 메뉴는 `MenuItem`을 상속한 클래스를 만든다.
 
-**테스트:** `MenuItemTest` (12개)
+**테스트:** `MenuItemTest` (13개)
 
 ---
 
@@ -147,4 +147,4 @@
 
 **새 유형 추가:** 핵심 원칙은 `Order`와 `OrderService`를 고치지 않는 것이다. 새 메뉴·등급·할인·결제가 늘어도 이 클래스들은 바뀔 필요가 없어야 한다.
 
-**테스트:** `OrderTest` (17개), `OrderServiceTest` (15개), `DiscountCalculatorTest` (5개)
+**테스트:** `OrderTest` (18개), `OrderServiceTest` (15개), `DiscountCalculatorTest` (5개)
