@@ -22,7 +22,7 @@
 | 2026-12-03 | 심은지 | Claude | 최신 main 검토(문서와 코드가 안 맞는 곳 찾기), `PaymentTest`·쿠폰 복구 테스트 작성, class-owners C 파트에 할인 순서·쿠폰 사용 시점·새 할인 시연 순서 정리 | 할인 순서와 쿠폰 사용 시점 설명은 코드를 직접 따라가며 확인. IntelliJ에서 테스트 71개 통과 확인 |
 | 2026-12-03 | 조민규 | Gemini | `OatMilk` 옵션 추가 및 `Option.labels()` 안내 문구 자동화 패치 적용·Git PR 절차 수행 | `MenuItemTest` 2건 추가(`55 passed`) 및 콘솔 주문 영수증(`+ 오트밀크 600`) 직접 실행 검증 |
 | 2026-12-03 | 조민규 | Gemini | `MenuItem.extraPriceFor(Size)` 추가 및 `OrderScreen` 사이즈 추가금 계산 책임 이동 | `MenuItemTest` 스무디 L(1,500원)·커피 L(1,000원) 단위 테스트 추가 및 전체 테스트 통과 |
-| 2026-12-03 | 조민규 | Gemini | `MenuItem.extraPriceFor(Size)` 추가 및 `OrderScreen` 사이즈 추가금 계산 책임 이동 | `MenuItemTest` 스무디 L(1,500원)·커피 L(1,000원) 단위 테스트 추가 및 전체 테스트 통과 |
+| 2026-12-03 | 신준서 | ChatGPT | PR #10에서 적립 포인트 회수 조건과 주문 취소 테스트를 구현 | 포인트가 부족하면 환불 전에 취소가 거절되고 주문 상태와 잔액이 유지되는지 확인. `./gradlew clean test` 75개 통과 |
 | 2026-12-06 | 정건우 | Claude | 신준서의 PR #10(`checkCanReverse`, 적립 포인트 부족 시 취소 거절) 코드를 읽고 설계 이유를 README 9장과 코드 이해 점검 표로 정리 | 코드와 대조해 확인했고 `./gradlew clean test` 75개 통과를 팀 PC에서 확인 |
 ## 3. 팀에서 직접 결정한 객체지향 설계
 

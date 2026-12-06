@@ -48,7 +48,8 @@ public class OrderScreen {
                     break;
                 }
                 items.add(readItem(menu.get(number - 1)));
-                out.println("  담았어요. (현재 " + items.size() + "종류)");
+                int totalQuantity = items.stream().mapToInt(OrderItemRequest::quantity).sum();
+                out.println("  담았어요. (총 " + totalQuantity + "개)");
             }
             if (items.isEmpty()) {
                 out.println("담은 메뉴가 없어서 주문을 취소했어요.");
