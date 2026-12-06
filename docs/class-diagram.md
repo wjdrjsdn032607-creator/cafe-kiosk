@@ -62,6 +62,7 @@ classDiagram
         +usePoints(int)
         +restorePoints(int)
         +reverseEarn(int, int)
+        +checkCanReverse(int)
     }
     class Member {
         -int points
