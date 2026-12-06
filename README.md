@@ -255,6 +255,7 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 > 2026-12-03, macOS · JDK 21 · `./gradlew clean test` 실행, **62개 모두 통과** (정건우 PC, Claude Code로 실행)
 > 2026-12-03, Windows 11 · JDK 21 · IntelliJ에서 `src/test` 전체 실행, **71개 모두 통과** (심은지, `PaymentTest` 추가 후)
 > 2026-12-03, macOS · JDK 21 · PR #6·#7 병합 후 `./gradlew clean test` 실행, **73개 모두 통과** (정건우 PC, Claude Code로 실행)
+> 2026-12-06, macOS · JDK 21 · PR #10 병합 후 ./gradlew clean test 실행, 75개 모두 통과 (정건우 PC)
 
 ### 콘솔 기능 점검 (수동)
 
