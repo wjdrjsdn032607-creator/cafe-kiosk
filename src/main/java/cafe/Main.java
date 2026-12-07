@@ -33,7 +33,7 @@ public class Main {
         SampleData.load(menuRepository, memberRepository, couponRepository, clock);
 
         // 모든 주문에 자동으로 붙는 할인 목록. 지금은 없음 (해피아워는 팀 결정으로 제외).
-        // 새 자동 할인(예: 생일 할인)은 DiscountPolicy를 구현해서 여기에 넣으면 된다.
+        // 새 자동 할인은 DiscountPolicy를 구현해서 여기에 넣으면 된다.
         List<DiscountPolicy> automaticPolicies = List.of();
 
         MenuService menuService = new MenuService(menuRepository);

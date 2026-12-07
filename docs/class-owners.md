@@ -92,19 +92,19 @@
 
 **쿠폰을 결제 성공 후에만 사용 처리하는 이유:** 할인 금액을 계산할 때(`discount()`) 바로 "사용됨"으로 바꾸면, 카드 한도 초과나 포인트 부족으로 결제가 실패해도 쿠폰만 사라진다. 그래서 계산과 사용 처리를 나누고, `payment.pay()`가 성공한 다음에만 `onApplied()`를 호출한다. 취소는 그 반대 짝인 `onCancelled()`로 되돌린다.
 
-**새 유형 추가:** 새 할인(예: 생일 할인)은 `DiscountPolicy`를 구현해 `Main`의 `automaticPolicies`에 넣으면 되고, 새 결제 수단은 `Payment`를 상속해 `PaymentType`에 한 줄 추가한다.
+**새 유형 추가:** 새 할인은 `DiscountPolicy`를 구현해 `Main`의 `automaticPolicies`에 넣으면 되고, 새 결제 수단은 `Payment`를 상속해 `PaymentType`에 한 줄 추가한다.
 
 **새 할인 시연 순서 (발표 대비):**
 
 1. `domain/discount`에 `DiscountPolicy`를 구현한 클래스를 만든다. `name()`과 `discount()` 두 개만 구현하면 된다.
    ```java
-   public class BirthdayDiscount implements DiscountPolicy {
-       public String name() { return "생일 할인"; }
+   public class OpeningDiscount implements DiscountPolicy {
+       public String name() { return "오픈 기념 할인"; }
        public int discount(int amount) { return 1_000; }   // 1,000원 할인
    }
    ```
-2. `Main`의 `automaticPolicies`를 `List.of(new BirthdayDiscount())`로 바꾼다. (IntelliJ가 빨간 줄로 import를 물어보면 `Alt + Enter`)
-3. 실행해서 주문하면 영수증에 "생일 할인 -1,000"이 등급 할인 다음, 쿠폰 앞에 나온다.
+2. `Main`의 `automaticPolicies`를 `List.of(new OpeningDiscount())`로 바꾼다. (IntelliJ가 빨간 줄로 import를 물어보면 `Alt + Enter`)
+3. 실행해서 주문하면 영수증에 "오픈 기념 할인 -1,000"이 등급 할인 다음, 쿠폰 앞에 나온다.
 4. `Order`, `OrderService`, `DiscountCalculator`는 한 줄도 고치지 않았다는 점을 보여준다. (개방-폐쇄)
 
 **테스트:** `DiscountPolicyTest` (7개), `PaymentTest` (7개). 주문 전체 흐름 안에서의 결제 시나리오는 `OrderTest`에도 있다.

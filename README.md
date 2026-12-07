@@ -209,7 +209,7 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | 새 등급 (예: VIP) | `RateBasedGrade`를 상속한 `Vip` | `Gold.evaluate()`의 반환 한 줄 (또는 승급 조건) |
 | 새 옵션 (예: 오트밀크) | `OptionDecorator`를 상속한 `OatMilk` | `Option` enum에 한 줄 |
 | 새 메뉴 종류 (예: 샌드위치) | `MenuItem`을 상속한 `Sandwich` | `SampleData`에 메뉴 추가 |
-| 새 할인 (예: 생일 할인) | `DiscountPolicy`를 구현한 클래스 | `Main`의 `automaticPolicies`에 추가 |
+| 새 할인 | `DiscountPolicy`를 구현한 클래스 | `Main`의 `automaticPolicies`에 추가 |
 | 새 결제 수단 (예: 간편결제) | `Payment`를 상속한 클래스 | `PaymentType` enum에 한 줄 |
 
 `Order`, `OrderService`는 수정하지 않는다. (개방-폐쇄 원칙)
@@ -305,7 +305,7 @@ Windows 터미널에서 한글이 깨지면 먼저 `chcp 65001`을 실행한다.
 | 11~12주차 | `Member`, `GuestMember`가 등급과 같이 묶여 있고 비회원 처리 방법이 정해지지 않음 | `Customer` 인터페이스를 두고 `Member`, `GuestMember`가 구현. 비회원은 할인·적립이 0인 `GuestMember` 객체(Null Object) | `Order`에 `if (비회원)` 분기가 없음. **리스코프 치환**: 회원 자리에 비회원을 넣어도 그대로 동작. (`GuestMember`의 빈 메소드는 **인터페이스 분리** 관점에서 이슈 2로 검토) |
 | 11~12주차 | 쿠폰은 `CouponDiscount` 하나, 등급 할인은 `MembershipGrade`에서 따로 계산 | `Coupon` 추상 클래스가 유효기간·사용 여부를 검사하고(`discount()`는 `final`), `AmountCoupon`, `PercentCoupon`은 `calculate()`만 구현. 등급 할인도 `GradeDiscount`로 만들어 같은 할인 목록에서 등급 → 쿠폰 순서로 적용 | **단일 책임**: 공통 검사는 `Coupon` 한 곳. **개방-폐쇄**: 새 쿠폰 종류는 `calculate()`만 구현하면 되고, 새 할인은 목록에 넣기만 하면 `Order`는 그대로 |
 | 11~12주차 | 메뉴·회원·주문·쿠폰을 어디에 보관할지 설계에 없음 | `MenuRepository` 등 저장소 인터페이스 4개와 `InMemory…` 구현을 만들고, `OrderService`는 인터페이스에만 의존 | **의존성 역전**: 서비스가 "메모리에 저장"이라는 구체 방식을 모름. 나중에 파일·DB 저장으로 바꿔도 서비스는 그대로 |
-| 13주차 | 해피아워(14~16시 10%)를 자동 할인으로 적용 | 해피아워 제외, `automaticPolicies`는 빈 목록으로 유지 | 실제 시각에 따라 결과가 달라져 시연과 테스트가 불안정. 팀 결정으로 제외했고, 자동 할인을 넣는 자리는 남겨서 새 할인(예: 생일 할인)은 `Main`에 한 줄 추가로 가능 (**개방-폐쇄**) |
+| 13주차 | 해피아워(14~16시 10%)를 자동 할인으로 적용 | 해피아워 제외, `automaticPolicies`는 빈 목록으로 유지 | 실제 시각에 따라 결과가 달라져 시연과 테스트가 불안정. 팀 결정으로 제외했고, 자동 할인을 넣는 자리는 남겨서 새 할인은 `Main`에 한 줄 추가로 가능 (**개방-폐쇄**) |
 | 13주차 | 결제가 실패해도 주문번호가 하나 소비됨 | `nextId()`는 다음 번호를 보기만 하고, 번호는 `save()`할 때 확정 | 실패한 주문 때문에 번호가 건너뛰면 기록이 헷갈림. **단일 책임**: 번호를 정하는 일은 저장소 한 곳만 맡음 |
 | 13주차 | 같은 메뉴를 여러 개 시키면 영수증에 같은 줄이 반복됨 | `OrderLine`(메뉴, 수량) record를 만들어 `x3`처럼 한 줄로 표시 | 영수증 가독성. **단일 책임**: 영수증용으로 묶어 보여주는 일은 `OrderLine`이 맡고, `Order`의 저장 방식은 그대로 둠 |
 | 13주차 | 포인트로 낸 금액에도 포인트가 적립됨, 취소해도 등급이 그대로 | `Payment.earnableAmount()`를 두고 `PointPayment`만 0을 돌려줌. 취소 시 누적 금액으로 등급을 다시 계산 | `Order`에 `if (포인트 결제)`를 넣지 않고 결제 클래스가 스스로 결정 (**다형성**, **개방-폐쇄**: 새 결제 수단은 클래스만 추가하면 `Order`는 그대로) |
